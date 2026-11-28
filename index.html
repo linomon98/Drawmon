@@ -143,7 +143,7 @@
 
 <script>
 // ---------- Textos ----------
-const PADRAO = ["head", "eyes", "mouth", "ears", "nose", "arms", "hands", "legs", "feet", "det1", "det2", "det3", "color"];
+const PADRAO = ["head", "body", "ears", "arms", "mouth", "legs", "nose", "hands", "feet", "det1", "det2", "color"];
 const TXT = {
   pt: {
     sub: "Sorteie um Pokémon por vez para cada parte e desenhe a criatura misturada!",
@@ -157,8 +157,8 @@ const TXT = {
     help1: "Sorteie uma caixa de cada vez, de cima para baixo. Clique no nome de uma caixa para editar.",
     help2: "Na caixa Cor, clique numa cor da paleta para copiar o código.",
     credit: "Imagens e nomes via PokéAPI. Projeto de fã, sem relação com Nintendo/Game Freak/The Pokémon Company.",
-    head: "Cabeça", eyes: "Olhos", mouth: "Boca", ears: "Orelha", nose: "Nariz", arms: "Braços", hands: "Mãos",
-    legs: "Pernas", feet: "Pés", det1: "Detalhes 1", det2: "Detalhes 2", det3: "Detalhes 3", color: "Cor"
+    head: "Cabeça", body: "Corpo", ears: "Orelha", arms: "Braço", mouth: "Boca", legs: "Perna", nose: "Nariz",
+    hands: "Mão", feet: "Pés", det1: "Detalhes 1", det2: "Detalhes 2", color: "Cor"
   },
   en: {
     sub: "Roll one Pokémon at a time for each body part and draw the mashup creature!",
@@ -172,8 +172,8 @@ const TXT = {
     help1: "Roll one box at a time, top to bottom. Click a box's name to edit it.",
     help2: "On the Color box, click a palette swatch to copy its code.",
     credit: "Images and names from PokéAPI. Fan project, not affiliated with Nintendo/Game Freak/The Pokémon Company.",
-    head: "Head", eyes: "Eyes", mouth: "Mouth", ears: "Ears", nose: "Nose", arms: "Arms", hands: "Hands",
-    legs: "Legs", feet: "Feet", det1: "Details 1", det2: "Details 2", det3: "Details 3", color: "Color"
+    head: "Head", body: "Body", ears: "Ear", arms: "Arm", mouth: "Mouth", legs: "Leg", nose: "Nose",
+    hands: "Hand", feet: "Feet", det1: "Details 1", det2: "Details 2", color: "Color"
   }
 };
 let lang = "pt";
@@ -192,11 +192,11 @@ const SPRITE = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/s
 // Cada caixa: { k: chave padrão } ou { t: texto escrito pelo usuário }, + id sorteado
 const caixasPadrao = () => PADRAO.map(k => ({ k }));
 let caixas;
-try { caixas = JSON.parse(localStorage.getItem("drawmon-caixas")); } catch (e) {}
+try { caixas = JSON.parse(localStorage.getItem("drawmon-caixas-v2")); } catch (e) {}
 if (!Array.isArray(caixas) || !caixas.length) caixas = caixasPadrao();
 caixas = caixas.map(c => ({ k: c.k, t: c.t, id: null }));
 const salvar = () => {
-  try { localStorage.setItem("drawmon-caixas", JSON.stringify(caixas.map(c => c.k ? { k: c.k } : { t: c.t || "" }))); } catch (e) {}
+  try { localStorage.setItem("drawmon-caixas-v2", JSON.stringify(caixas.map(c => c.k ? { k: c.k } : { t: c.t || "" }))); } catch (e) {}
 };
 const rotulo = c => c.k ? t(c.k) : (c.t || "");
 const ehCor = c => c.k === "color";
