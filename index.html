@@ -123,6 +123,7 @@
   <span class="progresso" id="progresso"></span>
   <button class="sec" id="copiar" data-t="copy"></button>
   <button class="sec" id="recomecar" data-t="restart"></button>
+  <button class="sec" id="zero" data-t="scratch"></button>
   <label class="toggle"><input type="checkbox" id="esconder"> <span data-t="hide"></span></label>
   <span id="aviso"></span>
 </div>
@@ -131,6 +132,7 @@
   <div id="cartas" style="display:flex;flex-direction:column;gap:18px"></div>
   <div class="rodape-acoes">
     <button class="nova" id="nova" data-t="newBox"></button>
+    <button class="sec" id="zero2" data-t="scratch"></button>
     <button class="sec" id="padrao" data-t="defaults"></button>
   </div>
 </main>
@@ -143,13 +145,16 @@
 
 <script>
 // ---------- Textos ----------
-const PADRAO = ["head", "body", "ears", "arms", "mouth", "legs", "nose", "hands", "feet", "det1", "det2", "color"];
+const PADRAO = ["head", "body", "ears", "arms", "mouth", "legs", "nose", "hands", "eyes", "feet", "det1", "det2", "color"];
+const PADRAO_ANTIGO = "head,body,ears,arms,mouth,legs,nose,hands,feet,det1,det2,color";
 const TXT = {
   pt: {
     sub: "Sorteie um Pokémon por vez para cada parte e desenhe a criatura misturada!",
     roll: "🎲 Sortear", reroll: "🔄 Sortear de novo", waiting: "🔒 Sorteie a anterior primeiro",
     copy: "📋 Copiar lista", copied: "✅ Copiado!", restart: "↺ Recomeçar", hide: "Esconder nomes",
     newBox: "＋ Nova caixa", newBoxName: "Nova caixa", defaults: "Restaurar caixas padrão",
+    scratch: "✏️ Criar do zero", confirmScratch: "Apagar todas as caixas e montar um sorteio do zero?",
+    scratchHint: "Dê um nome para a caixa e clique em \"＋ Nova caixa\" para criar mais.",
     confirmDefaults: "Voltar para as caixas padrão? As caixas que você criou ou editou serão perdidas.",
     confirmRestart: "Apagar todos os sorteios e começar de novo?",
     remove: "Apagar caixa", edit: "Clique para editar o nome",
@@ -158,13 +163,15 @@ const TXT = {
     help2: "Na caixa Cor, clique numa cor da paleta para copiar o código.",
     credit: "Imagens e nomes via PokéAPI. Projeto de fã, sem relação com Nintendo/Game Freak/The Pokémon Company.",
     head: "Cabeça", body: "Corpo", ears: "Orelha", arms: "Braço", mouth: "Boca", legs: "Perna", nose: "Nariz",
-    hands: "Mão", feet: "Pés", det1: "Detalhes 1", det2: "Detalhes 2", color: "Cor"
+    hands: "Mão", eyes: "Olhos", feet: "Pés", det1: "Detalhes 1", det2: "Detalhes 2", color: "Cor"
   },
   en: {
     sub: "Roll one Pokémon at a time for each body part and draw the mashup creature!",
     roll: "🎲 Roll", reroll: "🔄 Roll again", waiting: "🔒 Roll the previous one first",
     copy: "📋 Copy list", copied: "✅ Copied!", restart: "↺ Start over", hide: "Hide names",
     newBox: "＋ New box", newBoxName: "New box", defaults: "Restore default boxes",
+    scratch: "✏️ Create from scratch", confirmScratch: "Delete all boxes and build a roll from scratch?",
+    scratchHint: "Name the box and click \"＋ New box\" to add more.",
     confirmDefaults: "Go back to the default boxes? Boxes you created or edited will be lost.",
     confirmRestart: "Clear all rolls and start over?",
     remove: "Delete box", edit: "Click to edit the name",
@@ -173,7 +180,7 @@ const TXT = {
     help2: "On the Color box, click a palette swatch to copy its code.",
     credit: "Images and names from PokéAPI. Fan project, not affiliated with Nintendo/Game Freak/The Pokémon Company.",
     head: "Head", body: "Body", ears: "Ear", arms: "Arm", mouth: "Mouth", legs: "Leg", nose: "Nose",
-    hands: "Hand", feet: "Feet", det1: "Details 1", det2: "Details 2", color: "Color"
+    hands: "Hand", eyes: "Eyes", feet: "Feet", det1: "Details 1", det2: "Details 2", color: "Color"
   }
 };
 let lang = "pt";
@@ -194,6 +201,8 @@ const caixasPadrao = () => PADRAO.map(k => ({ k }));
 let caixas;
 try { caixas = JSON.parse(localStorage.getItem("drawmon-caixas-v2")); } catch (e) {}
 if (!Array.isArray(caixas) || !caixas.length) caixas = caixasPadrao();
+// quem ainda tem o padrão antigo (sem Olhos) intocado recebe o padrão novo
+if (caixas.map(c => c.k).join(",") === PADRAO_ANTIGO) caixas = caixasPadrao();
 caixas = caixas.map(c => ({ k: c.k, t: c.t, id: null }));
 const salvar = () => {
   try { localStorage.setItem("drawmon-caixas-v2", JSON.stringify(caixas.map(c => c.k ? { k: c.k } : { t: c.t || "" }))); } catch (e) {}
@@ -360,6 +369,16 @@ document.getElementById("nova").onclick = () => {
   ult.scrollIntoView({ behavior: "smooth", block: "center" });
   ult.querySelector(".cat").focus();
 };
+function criarDoZero() {
+  if (!confirm(t("confirmScratch"))) return;
+  caixas = [{ t: "", id: null }]; salvar(); montar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const inp = caixas[0].el.querySelector(".cat");
+  inp.focus();
+  document.getElementById("aviso").textContent = t("scratchHint");
+}
+document.getElementById("zero").onclick = criarDoZero;
+document.getElementById("zero2").onclick = criarDoZero;
 document.getElementById("padrao").onclick = () => {
   if (!confirm(t("confirmDefaults"))) return;
   caixas = caixasPadrao().map(c => ({ ...c, id: null })); salvar(); montar();
