@@ -9,10 +9,10 @@
 <style>
   :root {
     --bg: #fff8e7; --card: #ffffff; --ink: #2b2b2b; --muted: #777;
-    --accent: #e3350d; --accent2: #3b4cca; --gold: #ffcb05; --line: #e8dfc8;
+    --accent: #e3350d; --accent2: #3b4cca; --gold: #ffcb05; --line: #e8dfc8; --soft: #f6efdc;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #1d1b26; --card: #2a2836; --ink: #f2f2f2; --muted: #aaa; --line: #3b3848; }
+    :root { --bg: #1d1b26; --card: #2a2836; --ink: #f2f2f2; --muted: #aaa; --line: #3b3848; --soft: #23212e; }
   }
   * { box-sizing: border-box; }
   body {
@@ -31,17 +31,18 @@
   .idioma button.ativo { background: #fff; color: var(--accent); }
 
   .barra {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
     display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
-    padding: 12px 16px; border-bottom: 2px dashed var(--line);
+    padding: 10px 16px; border-bottom: 2px dashed var(--line);
   }
   button {
     font: inherit; cursor: pointer; border: 0; border-radius: 10px;
-    padding: 8px 14px; font-weight: 600;
+    padding: 8px 14px; font-weight: 600; color: var(--ink);
   }
-  .grande { background: var(--gold); color: #2a2a2a; font-size: 1.1rem; padding: 10px 22px; box-shadow: 0 3px 0 #c7a008; }
-  .grande:active { transform: translateY(2px); box-shadow: 0 1px 0 #c7a008; }
-  .sec { background: var(--card); color: var(--ink); border: 2px solid var(--line); }
-  .gens { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  .sec { background: var(--card); border: 2px solid var(--line); }
+  .progresso { font-weight: 800; color: var(--accent2); min-width: 60px; text-align: center; }
+  .gens { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding: 10px 16px 0; }
   .gens label {
     border: 2px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .85rem;
     cursor: pointer; user-select: none; background: var(--card);
@@ -50,38 +51,60 @@
   .gens label:has(input:checked) { background: var(--accent2); border-color: var(--accent2); color: #fff; }
   .toggle { font-size: .9rem; display: flex; align-items: center; gap: 4px; cursor: pointer; }
 
-  main {
-    display: grid; gap: 12px; padding: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    max-width: 1200px; margin: 0 auto;
-  }
+  main { max-width: 620px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
   .carta {
-    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
-    padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-    position: relative;
+    background: var(--card); border: 3px solid var(--line); border-radius: 20px;
+    padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    scroll-margin-top: 80px; transition: border-color .2s, opacity .2s;
   }
-  .carta.travada { border-color: var(--accent2); box-shadow: 0 0 0 2px var(--accent2) inset; }
-  .carta.desligada { opacity: .35; }
-  .cat { font-weight: 800; font-size: 1rem; color: var(--accent); text-transform: uppercase; letter-spacing: .5px; }
-  .img-wrap { width: 120px; height: 120px; display: grid; place-items: center; }
-  .img-wrap img { max-width: 100%; max-height: 100%; }
-  .img-wrap img.girando { animation: gira .35s ease-out; }
-  @keyframes gira { from { transform: scale(.3) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
-  .nome { font-weight: 700; text-align: center; min-height: 1.3em; }
-  .num { color: var(--muted); font-size: .8rem; }
-  .escondido .nome, .escondido .num { filter: blur(6px); }
+  .carta.vez { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(255,203,5,.35); }
+  .carta.bloqueada { opacity: .5; }
+  .topo { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .n {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 800;
+  }
+  .cat {
+    flex: 1; min-width: 0; font: inherit; font-weight: 800; font-size: 1.4rem; color: var(--accent);
+    text-transform: uppercase; letter-spacing: .5px; background: transparent;
+    border: 2px dashed transparent; border-radius: 8px; padding: 2px 6px; text-align: center;
+  }
+  .cat:hover, .cat:focus { border-color: var(--line); outline: none; background: var(--soft); }
+  .cat::placeholder { color: var(--muted); }
+  .apagar { flex: none; background: transparent; font-size: 1.1rem; padding: 4px 8px; color: var(--muted); }
+  .apagar:hover { color: var(--accent); }
+  .img-wrap {
+    width: 100%; aspect-ratio: 1 / 1; max-height: 70vh; display: grid; place-items: center;
+    background: var(--soft); border-radius: 16px; overflow: hidden;
+  }
+  .img-wrap img { width: 92%; height: 92%; object-fit: contain; }
+  .img-wrap img[hidden] { display: none; }
+  .misterio { font-size: 7rem; font-weight: 900; color: var(--line); user-select: none; }
+  .img-wrap img.girando { animation: gira .45s ease-out; }
+  @keyframes gira { from { transform: scale(.3) rotate(-120deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .nome { font-weight: 800; font-size: 1.5rem; text-align: center; min-height: 1.3em; }
+  .num { color: var(--muted); font-size: .9rem; margin-top: -6px; }
+  .escondido .nome, .escondido .num { filter: blur(8px); }
   .escondido .carta:hover .nome, .escondido .carta:hover .num { filter: none; }
-  .acoes { display: flex; gap: 6px; margin-top: 4px; }
-  .acoes button { padding: 4px 9px; font-size: 1rem; background: var(--bg); border: 2px solid var(--line); }
-  .paleta { display: flex; gap: 4px; margin-top: 2px; }
-  .paleta span { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,.2); cursor: pointer; }
-  .liga { position: absolute; top: 6px; right: 8px; cursor: pointer; }
-  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 8px 16px 20px; line-height: 1.5; }
-  #aviso { color: var(--muted); font-size: .85rem; }
+  .rolar {
+    background: var(--gold); color: #2a2a2a; font-size: 1.2rem; padding: 12px 28px;
+    box-shadow: 0 3px 0 #c7a008; min-width: 220px;
+  }
+  .rolar:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #c7a008; }
+  .rolar.de-novo { background: var(--soft); border: 2px solid var(--line); box-shadow: none; font-size: 1rem; padding: 8px 18px; }
+  .paleta { display: flex; gap: 6px; }
+  .paleta span { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,.2); cursor: pointer; }
+
+  .rodape-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .nova { background: var(--accent2); color: #fff; font-size: 1.05rem; padding: 10px 20px; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 8px 16px 24px; line-height: 1.5; }
+  #aviso { color: var(--muted); font-size: .85rem; width: 100%; text-align: center; }
+  #aviso:empty { display: none; }
   @media (max-width: 480px) {
     header { padding-top: 40px; }
-    main { grid-template-columns: repeat(2, 1fr); padding: 12px 16px; }
-    .img-wrap { width: 96px; height: 96px; }
+    main { padding: 12px 16px; }
+    .cat { font-size: 1.15rem; }
+    .misterio { font-size: 5rem; }
   }
 </style>
 </head>
@@ -93,20 +116,24 @@
   </div>
   <h1>🎨 Drawmon</h1>
   <p data-t="sub"></p>
+  <div class="gens" id="gens"></div>
 </header>
 
 <div class="barra">
-  <button class="grande" id="sortearTudo" data-t="rollAll"></button>
-  <button class="sec" id="destravar" data-t="unlock"></button>
+  <span class="progresso" id="progresso"></span>
   <button class="sec" id="copiar" data-t="copy"></button>
+  <button class="sec" id="recomecar" data-t="restart"></button>
   <label class="toggle"><input type="checkbox" id="esconder"> <span data-t="hide"></span></label>
-</div>
-<div class="barra">
-  <div class="gens" id="gens"></div>
   <span id="aviso"></span>
 </div>
 
-<main id="cartas"></main>
+<main>
+  <div id="cartas" style="display:flex;flex-direction:column;gap:18px"></div>
+  <div class="rodape-acoes">
+    <button class="nova" id="nova" data-t="newBox"></button>
+    <button class="sec" id="padrao" data-t="defaults"></button>
+  </div>
+</main>
 
 <footer>
   <span data-t="help1"></span><br>
@@ -116,26 +143,37 @@
 
 <script>
 // ---------- Textos ----------
+const PADRAO = ["head", "eyes", "mouth", "ears", "nose", "arms", "hands", "legs", "feet", "det1", "det2", "det3", "color"];
 const TXT = {
   pt: {
-    sub: "Sorteie um Pokémon para cada parte e desenhe a criatura misturada!",
-    rollAll: "🎲 Sortear tudo", unlock: "🔓 Destravar tudo", copy: "📋 Copiar lista", copied: "✅ Copiado!",
-    hide: "Esconder nomes", rollOne: "Sortear só esta", lock: "Travar", use: "Usar esta categoria",
+    sub: "Sorteie um Pokémon por vez para cada parte e desenhe a criatura misturada!",
+    roll: "🎲 Sortear", reroll: "🔄 Sortear de novo", waiting: "🔒 Sorteie a anterior primeiro",
+    copy: "📋 Copiar lista", copied: "✅ Copiado!", restart: "↺ Recomeçar", hide: "Esconder nomes",
+    newBox: "＋ Nova caixa", newBoxName: "Nova caixa", defaults: "Restaurar caixas padrão",
+    confirmDefaults: "Voltar para as caixas padrão? As caixas que você criou ou editou serão perdidas.",
+    confirmRestart: "Apagar todos os sorteios e começar de novo?",
+    remove: "Apagar caixa", edit: "Clique para editar o nome",
     offline: "(sem internet pros nomes — mostrando só os números)",
-    help1: "🔄 sorteia só aquela parte · 🔒 trava pra não mudar no \"Sortear tudo\" · ☑ liga/desliga a categoria · Espaço = sortear tudo",
-    help2: "Na carta Cor, clique numa cor da paleta pra copiar o código.",
+    help1: "Sorteie uma caixa de cada vez, de cima para baixo. Clique no nome de uma caixa para editar.",
+    help2: "Na caixa Cor, clique numa cor da paleta para copiar o código.",
     credit: "Imagens e nomes via PokéAPI. Projeto de fã, sem relação com Nintendo/Game Freak/The Pokémon Company.",
-    cats: ["Cabeça", "Olhos", "Boca", "Orelha", "Nariz", "Braços", "Mãos", "Pernas", "Pés", "Detalhes 1", "Detalhes 2", "Detalhes 3", "Cor"]
+    head: "Cabeça", eyes: "Olhos", mouth: "Boca", ears: "Orelha", nose: "Nariz", arms: "Braços", hands: "Mãos",
+    legs: "Pernas", feet: "Pés", det1: "Detalhes 1", det2: "Detalhes 2", det3: "Detalhes 3", color: "Cor"
   },
   en: {
-    sub: "Roll a Pokémon for each body part and draw the mashup creature!",
-    rollAll: "🎲 Roll all", unlock: "🔓 Unlock all", copy: "📋 Copy list", copied: "✅ Copied!",
-    hide: "Hide names", rollOne: "Reroll this one", lock: "Lock", use: "Use this category",
+    sub: "Roll one Pokémon at a time for each body part and draw the mashup creature!",
+    roll: "🎲 Roll", reroll: "🔄 Roll again", waiting: "🔒 Roll the previous one first",
+    copy: "📋 Copy list", copied: "✅ Copied!", restart: "↺ Start over", hide: "Hide names",
+    newBox: "＋ New box", newBoxName: "New box", defaults: "Restore default boxes",
+    confirmDefaults: "Go back to the default boxes? Boxes you created or edited will be lost.",
+    confirmRestart: "Clear all rolls and start over?",
+    remove: "Delete box", edit: "Click to edit the name",
     offline: "(no connection for names — showing numbers only)",
-    help1: "🔄 rerolls just that part · 🔒 locks it so \"Roll all\" won't change it · ☑ turns the category on/off · Space = roll all",
-    help2: "On the Color card, click a palette swatch to copy its code.",
+    help1: "Roll one box at a time, top to bottom. Click a box's name to edit it.",
+    help2: "On the Color box, click a palette swatch to copy its code.",
     credit: "Images and names from PokéAPI. Fan project, not affiliated with Nintendo/Game Freak/The Pokémon Company.",
-    cats: ["Head", "Eyes", "Mouth", "Ears", "Nose", "Arms", "Hands", "Legs", "Feet", "Details 1", "Details 2", "Details 3", "Color"]
+    head: "Head", eyes: "Eyes", mouth: "Mouth", ears: "Ears", nose: "Nose", arms: "Arms", hands: "Hands",
+    legs: "Legs", feet: "Feet", det1: "Details 1", det2: "Details 2", det3: "Details 3", color: "Color"
   }
 };
 let lang = "pt";
@@ -143,8 +181,6 @@ try { lang = localStorage.getItem("drawmon-lang") || ""; } catch (e) {}
 if (!TXT[lang]) lang = (navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en";
 const t = k => TXT[lang][k];
 
-const NUM_CATS = TXT.pt.cats.length;
-const IDX_COR = NUM_CATS - 1;
 const GERACOES = [
   [1, 151], [152, 251], [252, 386], [387, 493], [494, 649],
   [650, 721], [722, 809], [810, 905], [906, 1025]
@@ -152,8 +188,19 @@ const GERACOES = [
 const ARTE = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 const SPRITE = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
 
-let nomes = [];
-const estado = Array.from({ length: NUM_CATS }, (_, i) => ({ i, id: null, travada: false, ligada: true }));
+// ---------- Caixas ----------
+// Cada caixa: { k: chave padrão } ou { t: texto escrito pelo usuário }, + id sorteado
+const caixasPadrao = () => PADRAO.map(k => ({ k }));
+let caixas;
+try { caixas = JSON.parse(localStorage.getItem("drawmon-caixas")); } catch (e) {}
+if (!Array.isArray(caixas) || !caixas.length) caixas = caixasPadrao();
+caixas = caixas.map(c => ({ k: c.k, t: c.t, id: null }));
+const salvar = () => {
+  try { localStorage.setItem("drawmon-caixas", JSON.stringify(caixas.map(c => c.k ? { k: c.k } : { t: c.t || "" }))); } catch (e) {}
+};
+const rotulo = c => c.k ? t(c.k) : (c.t || "");
+const ehCor = c => c.k === "color";
+const vez = () => caixas.findIndex(c => !c.id); // próxima caixa a sortear (-1 = todas)
 
 // ---------- Gerações ----------
 const gensEl = document.getElementById("gens");
@@ -171,20 +218,18 @@ function idsPermitidos() {
 const aleatorio = lista => lista[Math.floor(Math.random() * lista.length)];
 
 // ---------- Nomes ----------
-const capitaliza = s => s.split("-").map(p => p[0].toUpperCase() + p.slice(1)).join(" ");
+let nomes = [];
 let semNet = false;
+const capitaliza = s => s.split("-").map(p => p[0].toUpperCase() + p.slice(1)).join(" ");
 fetch("https://pokeapi.co/api/v2/pokemon-species?limit=1025")
   .then(r => r.json())
   .then(d => {
-    d.results.forEach(p => {
-      const id = +p.url.split("/").filter(Boolean).pop();
-      nomes[id] = capitaliza(p.name);
-    });
-    render();
+    d.results.forEach(p => { nomes[+p.url.split("/").filter(Boolean).pop()] = capitaliza(p.name); });
+    atualizar();
   })
-  .catch(() => { semNet = true; render(); });
+  .catch(() => { semNet = true; atualizar(); });
 
-// ---------- Paleta de cor ----------
+// ---------- Paleta ----------
 function extrairPaleta(img, alvo) {
   try {
     const c = document.createElement("canvas");
@@ -197,15 +242,13 @@ function extrairPaleta(img, alvo) {
       if (px[i + 3] < 200) continue;
       const r = px[i] >> 5, g = px[i + 1] >> 5, b = px[i + 2] >> 5;
       const lum = r + g + b;
-      if (lum <= 1 || lum >= 20) continue; // ignora contorno preto e branco puro
+      if (lum <= 1 || lum >= 20) continue;
       const k = (r << 6) | (g << 3) | b;
       contagem[k] = (contagem[k] || 0) + 1;
     }
-    const top = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
     const escolhidas = [];
-    for (const [k] of top) {
-      const n = +k;
-      const rgb = [(n >> 6) & 7, (n >> 3) & 7, n & 7];
+    for (const [k] of Object.entries(contagem).sort((a, b) => b[1] - a[1])) {
+      const n = +k, rgb = [(n >> 6) & 7, (n >> 3) & 7, n & 7];
       if (escolhidas.some(e => Math.abs(e[0] - rgb[0]) + Math.abs(e[1] - rgb[1]) + Math.abs(e[2] - rgb[2]) < 3)) continue;
       escolhidas.push(rgb);
       if (escolhidas.length === 5) break;
@@ -221,73 +264,114 @@ function extrairPaleta(img, alvo) {
   } catch (e) { /* sem CORS: fica sem paleta */ }
 }
 
-// ---------- Cartas ----------
+// ---------- Montagem das caixas ----------
 const cartasEl = document.getElementById("cartas");
-estado.forEach((e, i) => {
-  const d = document.createElement("div");
-  d.className = "carta";
-  d.innerHTML = `
-    <input type="checkbox" class="liga" checked>
-    <div class="cat"></div>
-    <div class="img-wrap"><img alt=""></div>
-    <div class="nome">?</div>
-    <div class="num">&nbsp;</div>
-    ${i === IDX_COR ? '<div class="paleta"></div>' : ""}
-    <div class="acoes">
-      <button class="rerol">🔄</button>
-      <button class="trava">🔓</button>
-    </div>`;
-  d.querySelector(".rerol").onclick = () => sortear(i, true);
-  d.querySelector(".trava").onclick = () => { e.travada = !e.travada; render(); };
-  d.querySelector(".liga").onchange = ev => { e.ligada = ev.target.checked; render(); };
-  const img = d.querySelector("img");
-  img.crossOrigin = "anonymous";
-  img.onerror = () => { if (e.id && !img.src.endsWith(`/pokemon/${e.id}.png`)) img.src = SPRITE(e.id); };
-  img.onload = () => { if (i === IDX_COR) extrairPaleta(img, d.querySelector(".paleta")); };
-  cartasEl.appendChild(d);
-  e.el = d;
-});
 
-function render() {
+function montar() {
+  cartasEl.innerHTML = "";
+  caixas.forEach((c, i) => {
+    const d = document.createElement("section");
+    d.className = "carta";
+    d.innerHTML = `
+      <div class="topo">
+        <span class="n">${i + 1}</span>
+        <input class="cat" maxlength="40">
+        <button class="apagar">✕</button>
+      </div>
+      <div class="img-wrap"><span class="misterio">?</span><img alt="" hidden></div>
+      <div class="nome"></div>
+      <div class="num"></div>
+      <div class="paleta"></div>
+      <button class="rolar"></button>`;
+    const inp = d.querySelector(".cat");
+    inp.oninput = () => { c.t = inp.value; delete c.k; salvar(); };
+    inp.onkeydown = ev => { if (ev.key === "Enter") inp.blur(); };
+    d.querySelector(".apagar").onclick = () => {
+      caixas.splice(i, 1); salvar(); montar();
+    };
+    d.querySelector(".rolar").onclick = () => sortear(i);
+    const img = d.querySelector("img");
+    img.crossOrigin = "anonymous";
+    img.onerror = () => { if (c.id && !img.src.endsWith(`/pokemon/${c.id}.png`)) img.src = SPRITE(c.id); };
+    img.onload = () => { if (ehCor(c)) extrairPaleta(img, d.querySelector(".paleta")); };
+    if (c.id) mostrarImagem(c, d, false);
+    cartasEl.appendChild(d);
+    c.el = d;
+  });
+  atualizar();
+}
+
+function mostrarImagem(c, d, animar) {
+  const img = d.querySelector("img");
+  d.querySelector(".misterio").hidden = true;
+  img.hidden = false;
+  d.querySelector(".paleta").innerHTML = "";
+  if (animar) { img.classList.remove("girando"); void img.offsetWidth; img.classList.add("girando"); }
+  img.src = ARTE(c.id);
+}
+
+function atualizar() {
   document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
   document.querySelectorAll(".idioma button").forEach(b => b.classList.toggle("ativo", b.dataset.lang === lang));
   document.getElementById("aviso").textContent = semNet ? t("offline") : "";
-  estado.forEach(e => {
-    const d = e.el;
-    d.classList.toggle("travada", e.travada);
-    d.classList.toggle("desligada", !e.ligada);
-    d.querySelector(".cat").textContent = t("cats")[e.i];
-    d.querySelector(".liga").title = t("use");
-    d.querySelector(".rerol").title = t("rollOne");
-    const tv = d.querySelector(".trava");
-    tv.title = t("lock");
-    tv.textContent = e.travada ? "🔒" : "🔓";
-    if (e.id) {
-      d.querySelector(".nome").textContent = nomes[e.id] || `Pokémon #${e.id}`;
-      d.querySelector(".num").textContent = `#${String(e.id).padStart(4, "0")}`;
+  const v = vez();
+  const feitas = caixas.filter(c => c.id).length;
+  document.getElementById("progresso").textContent = `${feitas}/${caixas.length}`;
+  caixas.forEach((c, i) => {
+    const d = c.el;
+    d.querySelector(".n").textContent = i + 1;
+    const inp = d.querySelector(".cat");
+    if (document.activeElement !== inp) inp.value = rotulo(c);
+    inp.placeholder = t("newBoxName");
+    inp.title = t("edit");
+    d.querySelector(".apagar").title = t("remove");
+    const btn = d.querySelector(".rolar");
+    d.classList.toggle("vez", i === v);
+    d.classList.toggle("bloqueada", !c.id && i !== v);
+    if (c.id) {
+      btn.disabled = false; btn.textContent = t("reroll"); btn.classList.add("de-novo");
+      d.querySelector(".nome").textContent = nomes[c.id] || `Pokémon #${c.id}`;
+      d.querySelector(".num").textContent = `#${String(c.id).padStart(4, "0")}`;
+    } else {
+      btn.disabled = i !== v; btn.textContent = i === v ? t("roll") : t("waiting"); btn.classList.remove("de-novo");
+      d.querySelector(".nome").textContent = "";
+      d.querySelector(".num").textContent = "";
     }
   });
 }
 
-function sortear(i, forcar = false) {
-  const e = estado[i];
-  if (!e.ligada || (e.travada && !forcar)) return;
-  e.id = aleatorio(idsPermitidos());
-  const img = e.el.querySelector("img");
-  img.classList.remove("girando"); void img.offsetWidth; img.classList.add("girando");
-  img.src = ARTE(e.id);
-  const pal = e.el.querySelector(".paleta"); if (pal) pal.innerHTML = "";
-  render();
+function sortear(i) {
+  const c = caixas[i];
+  if (!c.id && i !== vez()) return;
+  const primeira = !c.id;
+  c.id = aleatorio(idsPermitidos());
+  mostrarImagem(c, c.el, true);
+  atualizar();
+  // depois de um sorteio novo, rola até a próxima caixa
+  const prox = caixas[vez()];
+  if (primeira && prox) setTimeout(() => prox.el.scrollIntoView({ behavior: "smooth", block: "start" }), 1200);
 }
-const sortearTudo = () => estado.forEach((_, i) => sortear(i));
 
-document.getElementById("sortearTudo").onclick = sortearTudo;
-document.getElementById("destravar").onclick = () => { estado.forEach(e => e.travada = false); render(); };
+// ---------- Botões ----------
+document.getElementById("nova").onclick = () => {
+  caixas.push({ t: "", id: null }); salvar(); montar();
+  const ult = caixas[caixas.length - 1].el;
+  ult.scrollIntoView({ behavior: "smooth", block: "center" });
+  ult.querySelector(".cat").focus();
+};
+document.getElementById("padrao").onclick = () => {
+  if (!confirm(t("confirmDefaults"))) return;
+  caixas = caixasPadrao().map(c => ({ ...c, id: null })); salvar(); montar();
+};
+document.getElementById("recomecar").onclick = () => {
+  if (caixas.some(c => c.id) && !confirm(t("confirmRestart"))) return;
+  caixas.forEach(c => c.id = null); montar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 document.getElementById("esconder").onchange = ev => document.body.classList.toggle("escondido", ev.target.checked);
 document.getElementById("copiar").onclick = ev => {
-  const txt = estado.filter(e => e.ligada && e.id)
-    .map(e => `${t("cats")[e.i]}: ${nomes[e.id] || "#" + e.id}`).join("\n");
+  const txt = caixas.filter(c => c.id).map(c => `${rotulo(c) || t("newBoxName")}: ${nomes[c.id] || "#" + c.id}`).join("\n");
   navigator.clipboard?.writeText(txt);
   const b = ev.currentTarget;
   b.textContent = t("copied");
@@ -296,14 +380,10 @@ document.getElementById("copiar").onclick = ev => {
 document.querySelectorAll(".idioma button").forEach(b => b.onclick = () => {
   lang = b.dataset.lang;
   try { localStorage.setItem("drawmon-lang", lang); } catch (e) {}
-  render();
-});
-document.addEventListener("keydown", ev => {
-  if (ev.code === "Space" && ev.target.tagName !== "INPUT" && ev.target.tagName !== "BUTTON") { ev.preventDefault(); sortearTudo(); }
+  atualizar();
 });
 
-render();
-sortearTudo();
+montar();
 </script>
 </body>
 </html>
