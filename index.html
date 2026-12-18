@@ -365,13 +365,9 @@ function atualizar() {
 function sortear(i) {
   const c = caixas[i];
   if (!c.id && i !== vez()) return;
-  const primeira = !c.id;
   c.id = aleatorio(idsPermitidos());
   mostrarImagem(c, c.el, true);
   atualizar();
-  // depois de um sorteio novo, rola até a próxima caixa
-  const prox = caixas[vez()];
-  if (primeira && prox) setTimeout(() => prox.el.scrollIntoView({ behavior: "smooth", block: "start" }), 1200);
 }
 
 // ---------- Botões ----------
